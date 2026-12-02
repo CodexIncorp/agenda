@@ -25,7 +25,7 @@ async function cargarContactos() {
     error.value = '';
     try {
         const data = await contactosService.listar();
-        contactos.value = data.contactos || [];
+        contactos.value = data.data || [];
     } catch (e) {
         error.value = e.message || 'No se pudieron cargar los contactos.';
     } finally {

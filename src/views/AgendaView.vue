@@ -114,9 +114,14 @@ onMounted(cargarContactos);
                 </div>
 
                 <div class="contacto__info">
-                    <h2 class="contacto__nombre">
-                        {{ contacto.nombre }} {{ contacto.apellido }}
-                    </h2>
+                    <router-link
+                        :to="`/agenda/${contacto.id}/detalle`"
+                        class="contacto__nombre-link"
+                    >
+                        <h2 class="contacto__nombre">
+                            {{ contacto.nombre }} {{ contacto.apellido }}
+                        </h2>
+                    </router-link>
                     <p v-if="contacto.telefono" class="contacto__dato">
                         {{ contacto.telefono }}
                     </p>

@@ -87,9 +87,11 @@ export const useAuthStore = defineStore('auth', () => {
      */
     async function editar(datos) {
         const data = await authService.editar(datos);
-        if (data && data.usuario) {
-            usuario.value = data.usuario;
-            localStorage.setItem(USUARIO_KEY, JSON.stringify(data.usuario));
+        // El backend puede devolver los datos actualizados en `data` o `usuario`.
+        const usuarioActualizado = data?.data || data?.usuario;
+        if (usuarioActualizado) {
+            usuario.value = usuarioActualizado;
+            localStorage.setItem(USUARIO_KEY, JSON.stringify(usuarioActualizado));
         }
         return data;
     }
@@ -100,9 +102,9 @@ export const useAuthStore = defineStore('auth', () => {
      */
     async function cargarPerfil() {
         const data = await authService.perfil();
-        if (data && data.usuario) {
-            usuario.value = data.usuario;
-            localStorage.setItem(USUARIO_KEY, JSON.stringify(data.usuario));
+        if (data && data.data) {
+            usuario.value = data.data;
+            localStorage.setItem(USUARIO_KEY, JSON.stringify(data.data));
         }
         return data;
     }

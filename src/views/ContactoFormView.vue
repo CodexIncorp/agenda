@@ -45,7 +45,7 @@ async function cargarContacto() {
     error.value = '';
     try {
         const data = await contactosService.detalle(id.value);
-        const c = data.contacto || {};
+        const c = data.data || {};
         formulario.nombre = c.nombre || '';
         formulario.apellido = c.apellido || '';
         formulario.telefono = c.telefono || '';

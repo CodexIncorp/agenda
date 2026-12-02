@@ -30,7 +30,7 @@ export function registrar(datos) {
 
 /**
  * Obtiene el perfil del usuario autenticado.
- * @returns {Promise<{ success: boolean, usuario: object }>}
+ * @returns {Promise<{ success: boolean, data: object }>}
  */
 export function perfil() {
     return http('/auth/perfil.php', {

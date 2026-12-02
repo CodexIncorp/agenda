@@ -6,10 +6,10 @@ import { http } from './http'
 
 /**
  * Lista los contactos del usuario autenticado.
- * @returns {Promise<{ success: boolean, contactos: object[] }>}
+ * @returns {Promise<{ success: boolean, data: object[] }>}
  */
 export function listar() {
-    return http('/contactos/index.php', {
+    return http('/contactos/listar.php', {
         method: 'GET',
     });
 }
@@ -17,7 +17,7 @@ export function listar() {
 /**
  * Obtiene el detalle de un contacto por su id.
  * @param {number|string} id
- * @returns {Promise<{ success: boolean, contacto: object }>}
+ * @returns {Promise<{ success: boolean, data: object }>}
  */
 export function detalle(id) {
     return http(`/contactos/detalle.php?id=${encodeURIComponent(id)}`, {

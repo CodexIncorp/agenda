@@ -45,6 +45,12 @@ const router = createRouter({
             meta: { requiresAuth: true },
         },
         {
+            path: '/agenda/:id/detalle',
+            name: 'agenda-detalle',
+            component: () => import('@/views/ContactoDetalleView.vue'),
+            meta: { requiresAuth: true },
+        },
+        {
             path: '/perfil',
             name: 'perfil',
             component: () => import('@/views/PerfilView.vue'),

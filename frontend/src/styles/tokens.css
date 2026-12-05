@@ -1,0 +1,105 @@
+/* src/styles/tokens.css
+   Tokens de diseño del sistema "Fresh Modern".
+   Única fuente de verdad de variables: todo el resto del CSS consume solo tokens.
+   Paleta de acento: "Cálido Coral" (coral protagonista + azul cielo de contraste). */
+
+:root {
+    /* ---------- Neutros (cálidos) ---------- */
+    --bg: #fbf6f0; /* crema muy suave, casi blanco con matiz cálido */
+    --surface: #ffffff; /* tarjetas, paneles */
+    --surface-2: #f4ece2; /* superficies secundarias, hovers (beige claro) */
+    --border: #e8dfd3; /* bordes sutiles (beige algo más oscuro) */
+
+    /* ---------- Texto ---------- */
+    --text: #2b211b; /* marrón muy oscuro, casi negro con calidez */
+    --text-muted: #7c6f64; /* gris marrón apagado */
+
+    /* ---------- Acento (escala coral) ---------- */
+    --accent-50: #fdece4; /* melocotón pálido (badges, chips) */
+    --accent-100: #fad6c7; /* melocotón claro (anillo de foco) */
+    --accent-300: #f6ae94; /* melocotón medio (detalles / modo oscuro) */
+    --accent-500: #ff6b4a; /* coral naranja vibrante (principal) */
+    --accent-600: #f2552f; /* coral más intenso (hover de botones) */
+    --accent-700: #d0431f; /* coral oscuro / terracota (active) */
+    --accent-800: #a8361a; /* terracota oscuro (active) */
+
+    /* ---------- Contraste frío (azul cielo) ---------- */
+    --accent-cool: #38bdf8; /* contrapunto frío: enlaces info y detalles */
+
+    /* ---------- Feedback ---------- */
+    --warning: #e0a21b; /* amarillo mostaza */
+    --danger: #e15b5b; /* rojo suave */
+    --danger-hover: #c94a4a;
+    --info: #3b82f6; /* azul medio */
+    --success: #2fa36b; /* verde (semántico, se mantiene) */
+
+    /* ---------- Tipografía ---------- */
+    --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --fs-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+    --fs-sm: clamp(0.875rem, 0.85rem + 0.15vw, 0.9375rem);
+    --fs-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+    --fs-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
+    --fs-xl: clamp(1.35rem, 1.15rem + 0.7vw, 1.6rem);
+    --fs-2xl: clamp(1.75rem, 1.4rem + 1.4vw, 2.4rem);
+    --fs-3xl: clamp(2.25rem, 1.7rem + 2.4vw, 3.5rem);
+
+    /* ---------- Espaciado (base 4 px) ---------- */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+    --space-8: 64px;
+
+    /* ---------- Radios ---------- */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px; /* tarjetas protagonistas */
+    --radius-full: 999px; /* pills, avatares */
+
+    /* ---------- Sombras en capas ---------- */
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.05);
+    --shadow-2: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 12px rgb(0 0 0 / 0.06);
+    --shadow-3: 0 2px 4px rgb(0 0 0 / 0.04), 0 12px 32px rgb(0 0 0 / 0.1);
+    --shadow-accent: 0 4px 14px rgb(255 107 74 / 0.35);
+
+    /* ---------- Easings ---------- */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    /* ---------- Medidas ---------- */
+    --contenedor: 1200px;
+    --tactil-minimo: 44px;
+}
+
+/* ---------- Modo oscuro (Etapa 15) ---------- */
+/* Se redefine la escala, no se invierte: fondo marrón casi negro cálido,
+   superficies un paso más claras y acento en melocotón medio. */
+[data-theme="dark"] {
+    --bg: #17110e;
+    --surface: #221913;
+    --surface-2: #2c211a;
+    --border: #3a2c23;
+
+    --text: #f3e9df;
+    --text-muted: #b6a79a;
+
+    /* Acento más claro (melocotón) para contraste sobre fondo oscuro */
+    --accent-50: #2a1a14;
+    --accent-100: #3a241b;
+    --accent-300: #f6ae94;
+    --accent-500: #f6ae94;
+    --accent-600: #ff8a66;
+    --accent-700: #f6ae94;
+    --accent-800: #fad6c7;
+
+    --accent-cool: #7dd3fc;
+
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 12px rgb(0 0 0 / 0.35);
+    --shadow-3: 0 2px 4px rgb(0 0 0 / 0.35), 0 12px 32px rgb(0 0 0 / 0.5);
+    --shadow-accent: 0 4px 14px rgb(255 107 74 / 0.25);
+}

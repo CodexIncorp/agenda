@@ -122,7 +122,7 @@ async function guardar() {
         if (fotoPreview.value.startsWith('blob:')) URL.revokeObjectURL(fotoPreview.value);
         fotoPreview.value = auth.usuario?.foto || '';
         fotoArchivo.value = null;
-        if (inputFoto.value) inputFoto.value.value = '';
+        inputFoto.value?.limpiarSelector();
     } catch (e) {
         error.value = e.message || 'No se pudo actualizar el perfil.';
     } finally {

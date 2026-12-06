@@ -37,6 +37,12 @@ function abrirSelector() {
     inputRef.value?.click()
 }
 
+function limpiarSelector() {
+    if (inputRef.value) {
+        inputRef.value.value = ''
+    }
+}
+
 /**
  * Procesa el archivo seleccionado y actualiza el modelo y la vista previa.
  * @param {Event} evento
@@ -66,6 +72,8 @@ function quitar() {
         inputRef.value.value = '';
     }
 }
+
+defineExpose({ limpiarSelector })
 </script>
 
 <template>

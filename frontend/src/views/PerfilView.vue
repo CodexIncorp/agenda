@@ -84,6 +84,9 @@ function validar() {
             return 'Las contraseñas no coinciden.';
         }
     }
+
+    const errorImagen = validarImagen(fotoArchivo.value)
+    if (errorImagen) return errorImagen
     return '';
 }
 
@@ -144,15 +147,8 @@ onMounted(cargarPerfil);
         <section v-else class="tarjeta perfil__tarjeta">
             <!-- Foto y usuario actual -->
             <div class="perfil__resumen">
-                <img
-                    v-if="fotoPreview"
-                    :src="fotoPreview"
-                    :alt="`Foto de ${usuarioActual}`"
-                    class="perfil__foto"
-                    width="96"
-                    height="96"
-                    decoding="async"
-                />
+                <img v-if="fotoPreview" :src="fotoPreview" :alt="`Foto de ${usuarioActual}`" class="perfil__foto"
+                    width="96" height="96" decoding="async" />
                 <div v-else class="perfil__foto perfil__foto--vacia" aria-hidden="true">
                     {{ (usuarioActual || '?').charAt(0).toUpperCase() }}
                 </div>
@@ -160,37 +156,18 @@ onMounted(cargarPerfil);
             </div>
 
             <form class="formulario" @submit.prevent="guardar">
-                <CampoFormulario
-                    id="perfil-usuario"
-                    label="Nombre de usuario"
-                    v-model="formulario.nombre_de_usuario"
-                    :requerido="true"
-                />
-                <CampoFormulario
-                    id="perfil-password"
-                    label="Nueva contraseña"
-                    tipo="password"
-                    v-model="formulario.password"
-                    placeholder="Dejar vacío para no cambiar"
-                />
-                <CampoFormulario
-                    id="perfil-confirmar"
-                    label="Confirmar nueva contraseña"
-                    tipo="password"
-                    v-model="formulario.confirmar_password"
-                    placeholder="Repite la nueva contraseña"
-                />
+                <CampoFormulario id="perfil-usuario" label="Nombre de usuario" v-model="formulario.nombre_de_usuario"
+                    :requerido="true" />
+                <CampoFormulario id="perfil-password" label="Nueva contraseña" tipo="password"
+                    v-model="formulario.password" placeholder="Dejar vacío para no cambiar" />
+                <CampoFormulario id="perfil-confirmar" label="Confirmar nueva contraseña" tipo="password"
+                    v-model="formulario.confirmar_password" placeholder="Repite la nueva contraseña" />
 
                 <!-- Cambio de foto -->
                 <div class="campo">
                     <label for="perfil-foto" class="campo__label">Foto de usuario</label>
-                    <input
-                        id="perfil-foto"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        class="campo__input campo__file"
-                        @change="seleccionarFoto"
-                    />
+                    <input id="perfil-foto" type="file" accept="image/jpeg,image/png,image/webp"
+                        class="campo__input campo__file" @change="seleccionarFoto" />
                 </div>
 
                 <button type="submit" class="btn formulario__boton" :disabled="guardando">

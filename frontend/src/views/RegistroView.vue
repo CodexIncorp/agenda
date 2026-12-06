@@ -44,6 +44,9 @@ function validar() {
     if (formulario.password !== formulario.confirmar_password) {
         return 'Las contraseñas no coinciden.';
     }
+
+    const errorImagen = validarImagen(fotoArchivo.value)
+    if (errorImagen) return errorImagen
     return '';
 }
 
@@ -106,49 +109,21 @@ async function registrar() {
             <MensajeAlerta tipo="success" :mensaje="exito" @cerrar="exito = ''" />
 
             <form class="formulario" @submit.prevent="registrar">
-                <CampoFormulario
-                    id="registro-usuario"
-                    label="Nombre de usuario"
-                    v-model="formulario.nombre_de_usuario"
-                    placeholder="admin"
-                    :requerido="true"
-                />
-                <CampoFormulario
-                    id="registro-password"
-                    label="Contraseña"
-                    tipo="password"
-                    v-model="formulario.password"
-                    placeholder="Mínimo 6 caracteres"
-                    :requerido="true"
-                />
-                <CampoFormulario
-                    id="registro-confirmar"
-                    label="Confirmar contraseña"
-                    tipo="password"
-                    v-model="formulario.confirmar_password"
-                    placeholder="Repite la contraseña"
-                    :requerido="true"
-                />
+                <CampoFormulario id="registro-usuario" label="Nombre de usuario" v-model="formulario.nombre_de_usuario"
+                    placeholder="admin" :requerido="true" />
+                <CampoFormulario id="registro-password" label="Contraseña" tipo="password" v-model="formulario.password"
+                    placeholder="Mínimo 6 caracteres" :requerido="true" />
+                <CampoFormulario id="registro-confirmar" label="Confirmar contraseña" tipo="password"
+                    v-model="formulario.confirmar_password" placeholder="Repite la contraseña" :requerido="true" />
 
                 <!-- Foto de usuario (opcional) -->
                 <div class="campo">
-                    <label for="registro-foto" class="campo__label">Foto de usuario <span class="campo__opcional">(opcional)</span></label>
-                    <input
-                        id="registro-foto"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        class="campo__input campo__file"
-                        @change="seleccionarFoto"
-                    />
-                    <img
-                        v-if="fotoPreview"
-                        :src="fotoPreview"
-                        alt="Vista previa de la foto"
-                        class="contacto-form__preview"
-                        width="96"
-                        height="96"
-                        decoding="async"
-                    />
+                    <label for="registro-foto" class="campo__label">Foto de usuario <span
+                            class="campo__opcional">(opcional)</span></label>
+                    <input id="registro-foto" type="file" accept="image/jpeg,image/png,image/webp"
+                        class="campo__input campo__file" @change="seleccionarFoto" />
+                    <img v-if="fotoPreview" :src="fotoPreview" alt="Vista previa de la foto"
+                        class="contacto-form__preview" width="96" height="96" decoding="async" />
                 </div>
 
                 <button type="submit" class="btn formulario__boton" :disabled="cargando">

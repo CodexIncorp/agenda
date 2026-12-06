@@ -93,6 +93,9 @@ function validar() {
     if (!esEdicion.value && !fotoArchivo.value) {
         return 'La foto es obligatoria.';
     }
+
+    const errorImagen = validarImagen(fotoArchivo.value)
+    if (errorImagen) return errorImagen
     return '';
 }
 
@@ -168,50 +171,21 @@ onMounted(() => {
         <SpinnerCarga v-if="cargando" />
 
         <form v-else class="formulario" @submit.prevent="guardar">
-            <CampoFormulario
-                id="contacto-nombre"
-                label="Nombre"
-                v-model="formulario.nombre"
-                placeholder="Juan"
-                :requerido="true"
-            />
-            <CampoFormulario
-                id="contacto-apellido"
-                label="Apellido"
-                v-model="formulario.apellido"
-                placeholder="Pérez"
-            />
-            <CampoFormulario
-                id="contacto-telefono"
-                label="Teléfono"
-                tipo="tel"
-                v-model="formulario.telefono"
-                placeholder="123456789"
-                :requerido="true"
-            />
-            <CampoFormulario
-                id="contacto-email"
-                label="Email"
-                tipo="email"
-                v-model="formulario.email"
-                placeholder="juan@correo.com"
-            />
-            <CampoFormulario
-                id="contacto-direccion"
-                label="Dirección"
-                v-model="formulario.direccion"
-                placeholder="Calle Falsa 123"
-            />
+            <CampoFormulario id="contacto-nombre" label="Nombre" v-model="formulario.nombre" placeholder="Juan"
+                :requerido="true" />
+            <CampoFormulario id="contacto-apellido" label="Apellido" v-model="formulario.apellido"
+                placeholder="Pérez" />
+            <CampoFormulario id="contacto-telefono" label="Teléfono" tipo="tel" v-model="formulario.telefono"
+                placeholder="123456789" :requerido="true" />
+            <CampoFormulario id="contacto-email" label="Email" tipo="email" v-model="formulario.email"
+                placeholder="juan@correo.com" />
+            <CampoFormulario id="contacto-direccion" label="Dirección" v-model="formulario.direccion"
+                placeholder="Calle Falsa 123" />
 
             <div class="campo">
                 <label for="contacto-notas" class="campo__label">Notas</label>
-                <textarea
-                    id="contacto-notas"
-                    v-model="formulario.notas"
-                    class="campo__input campo__textarea"
-                    rows="3"
-                    placeholder="Información adicional..."
-                ></textarea>
+                <textarea id="contacto-notas" v-model="formulario.notas" class="campo__input campo__textarea" rows="3"
+                    placeholder="Información adicional..."></textarea>
             </div>
 
             <!-- Foto del contacto -->
@@ -219,22 +193,10 @@ onMounted(() => {
                 <label for="contacto-foto" class="campo__label">
                     Foto<span v-if="!esEdicion" class="campo__obligatorio"> *</span>
                 </label>
-                <input
-                    id="contacto-foto"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    class="campo__input campo__file"
-                    @change="seleccionarFoto"
-                />
-                <img
-                    v-if="fotoPreview"
-                    :src="fotoPreview"
-                    alt="Vista previa de la foto"
-                    class="contacto-form__preview"
-                    width="96"
-                    height="96"
-                    decoding="async"
-                />
+                <input id="contacto-foto" type="file" accept="image/jpeg,image/png,image/webp"
+                    class="campo__input campo__file" @change="seleccionarFoto" />
+                <img v-if="fotoPreview" :src="fotoPreview" alt="Vista previa de la foto" class="contacto-form__preview"
+                    width="96" height="96" decoding="async" />
             </div>
 
             <div class="contacto-form__acciones">

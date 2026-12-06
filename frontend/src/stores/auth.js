@@ -117,5 +117,6 @@ export const useAuthStore = defineStore('auth', () => {
         logout,
         editar,
         cargarPerfil,
+        limpiarSesion,
     };
 });

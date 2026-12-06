@@ -47,12 +47,18 @@ export async function http(path, options = {}) {
         headers['Authorization'] = `Bearer ${token}`;
     }
 
-    // Se ejecuta la petición.
-    const response = await fetch(`${API_URL}${path}`, {
-        ...options,
-        headers,
-        body,
-    });
+    let response;
+    try {
+        // Se ejecuta la petición.
+        response = await fetch(`${API_URL}${path}`, {
+            ...options,
+            headers,
+            body,
+        });
+    }
+    catch {
+        throw new Error('No se pudo conectar con el servidor.')
+    }
 
     // Se intenta parsear la respuesta como JSON (algunos endpoints no devuelven cuerpo).
     let data = null;
@@ -68,10 +74,11 @@ export async function http(path, options = {}) {
 
     // Ante 401/403: se limpia el token y se redirige al login.
     // Se importa el router de forma diferida para evitar dependencias circulares.
-    if (response.status === 401 || response.status === 403) {
-        localStorage.removeItem(TOKEN_KEY);
+    if (response.status === 401) {
+        const { useAuthStore } = await import('@/stores/auth');
+        useAuthStore().limpiarSesion();
         const { default: router } = await import('@/router');
-        router.push('/login');
+        if (router.currentRoute.value.path !== '/login') router.push('/login');
     }
 
     // Si hubo error HTTP o success=false, se lanza una excepción con el mensaje del backend.

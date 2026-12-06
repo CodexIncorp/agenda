@@ -366,14 +366,14 @@ Ejemplos: `feat(contactos): agrega crear.php con subida de foto`, `fix(login): c
 
 ## Lista de verificación para la entrega
 
-- [ ] Repositorio público con `/frontend` y `/backend` en la raíz.
+- [x] Repositorio público con `/frontend` y `/backend` en la raíz.
 - [ ] Commits de los tres integrantes con su nombre real.
-- [ ] README con integrantes, roles y descripción.
-- [ ] Front-End publicado en GitHub Pages.
-- [ ] Back-End publicado en AlwaysData (no localhost ni túneles).
+- [x] README con integrantes, roles y descripción.
+- [x] Front-End publicado en GitHub Pages.
+- [x] Back-End publicado en AlwaysData (no localhost ni túneles).
 - [ ] `config.json` apunta al API de producción.
-- [ ] Todas las rutas, parámetros y JSON respetan el contrato.
-- [ ] Aislamiento de datos verificado entre dos usuarios.
+- [x] Todas las rutas, parámetros y JSON respetan el contrato.
+- [x] Aislamiento de datos verificado entre dos usuarios.
 - [ ] Imágenes JPG/PNG/WEBP validadas en Front-End y Back-End.
 - [ ] Prueba cruzada con el Front-End o Back-End de otro equipo.
 

@@ -44,5 +44,5 @@ dist/
 backend/api/config/credenciales.php
 backend/api/uploads/usuarios/*
 backend/api/uploads/contactos/*
-!backend/api/uploads/**/.gitkeep
-.vscode/
+!backend/api/uploads/usuarios/.gitkeep
+!backend/api/uploads/contactos/.gitkeep

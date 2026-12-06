@@ -88,10 +88,12 @@ export const useAuthStore = defineStore('auth', () => {
     async function editar(datos) {
         const data = await authService.editar(datos);
         // El backend puede devolver los datos actualizados en `data` o `usuario`.
-        const usuarioActualizado = data?.data || data?.usuario;
-        if (usuarioActualizado) {
-            usuario.value = usuarioActualizado;
-            localStorage.setItem(USUARIO_KEY, JSON.stringify(usuarioActualizado));
+        const actualizado = data?.data || data?.usuario;
+        if (actualizado) {
+            usuario.value = actualizado;
+            localStorage.setItem(USUARIO_KEY, JSON.stringify(actualizado));
+        } else {
+            await cargarPerfil(); // Si no hay datos, recargamos el perfil desde el backend.
         }
         return data;
     }

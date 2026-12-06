@@ -172,6 +172,7 @@ onBeforeUnmount(() => {
                     label="Foto de usuario"
                     v-model="fotoArchivo"
                     v-model:preview="fotoPreview"
+                    ref="inputFoto"
                 />
 
                 <button type="submit" class="btn formulario__boton" :disabled="guardando">

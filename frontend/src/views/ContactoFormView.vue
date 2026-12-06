@@ -3,7 +3,7 @@
 // - Crea: POST /contactos/crear.php (foto obligatoria).
 // - Edita: POST /contactos/actualizar.php (foto opcional; conserva la actual).
 // La subida de imagen usa FormData; http.js NO fija el Content-Type (lo hace el navegador).
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, onBeforeUnmount } from 'vue'
 import { Save, X } from 'lucide-vue-next'
 import { useRoute, useRouter } from 'vue-router'
 import * as contactosService from '@/services/contactosService'

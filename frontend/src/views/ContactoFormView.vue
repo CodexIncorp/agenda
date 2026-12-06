@@ -10,6 +10,7 @@ import * as contactosService from '@/services/contactosService'
 import CampoFormulario from '@/components/CampoFormulario.vue'
 import SpinnerCarga from '@/components/SpinnerCarga.vue'
 import MensajeAlerta from '@/components/MensajeAlerta.vue'
+import { validarImagen } from '@/utils/validaciones'
 
 const route = useRoute()
 const router = useRouter()

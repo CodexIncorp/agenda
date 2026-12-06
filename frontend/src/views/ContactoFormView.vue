@@ -69,17 +69,24 @@ async function cargarContacto() {
  * @returns {string} Mensaje de error o cadena vacía si es válido.
  */
 function validar() {
-    if (!formulario.nombre.trim()) {
-        return 'El nombre es obligatorio.';
+    const nombre = formulario.nombre.trim();
+    const telefono = formulario.telefono.trim();
+
+    if (!nombre) return 'El nombre es obligatorio.';
+    if (nombre.length > 100) return 'El nombre no puede superar 100 caracteres.';
+    if (formulario.apellido.trim().length > 100) return 'El apellido no puede superar 100 caracteres.';
+
+    if (!telefono) return 'El teléfono es obligatorio.';
+    if (!/^[0-9+()\-\s.]{1,20}$/.test(telefono)) {
+        return 'El teléfono admite solo números, espacios y + - ( ) . (máximo 20 caracteres).';
     }
-    if (!formulario.telefono.trim()) {
-        return 'El teléfono es obligatorio.';
-    }
+
+    if (formulario.email.trim().length > 120) return 'El email no puede superar 120 caracteres.';
+    if (formulario.direccion.trim().length > 255) return 'La dirección no puede superar 255 caracteres.';
+
     // La foto es obligatoria solo al crear (en edición se conserva la actual).
-    if (!esEdicion.value && !fotoArchivo.value) {
-        return 'La foto es obligatoria.';
-    }
-    return '';
+    if (!esEdicion.value && !fotoArchivo.value) return 'La foto es obligatoria.';
+    return validarImagen(fotoArchivo.value);
 }
 
 /**
@@ -138,6 +145,10 @@ onMounted(() => {
         cargarContacto();
     }
 });
+
+onBeforeUnmount(() => {
+    if (fotoPreview.value.startsWith('blob:')) URL.revokeObjectURL(fotoPreview.value);
+});
 </script>
 
 <template>
@@ -154,50 +165,21 @@ onMounted(() => {
         <SpinnerCarga v-if="cargando" />
 
         <form v-else class="formulario" @submit.prevent="guardar">
-            <CampoFormulario
-                id="contacto-nombre"
-                label="Nombre"
-                v-model="formulario.nombre"
-                placeholder="Juan"
-                :requerido="true"
-            />
-            <CampoFormulario
-                id="contacto-apellido"
-                label="Apellido"
-                v-model="formulario.apellido"
-                placeholder="Pérez"
-            />
-            <CampoFormulario
-                id="contacto-telefono"
-                label="Teléfono"
-                tipo="tel"
-                v-model="formulario.telefono"
-                placeholder="123456789"
-                :requerido="true"
-            />
-            <CampoFormulario
-                id="contacto-email"
-                label="Email"
-                tipo="email"
-                v-model="formulario.email"
-                placeholder="juan@correo.com"
-            />
-            <CampoFormulario
-                id="contacto-direccion"
-                label="Dirección"
-                v-model="formulario.direccion"
-                placeholder="Calle Falsa 123"
-            />
+            <CampoFormulario id="contacto-nombre" label="Nombre" v-model="formulario.nombre" placeholder="Juan"
+                :requerido="true" :maxlength="100" />
+            <CampoFormulario id="contacto-apellido" label="Apellido" v-model="formulario.apellido" placeholder="Pérez"
+                :maxlength="100" />
+            <CampoFormulario id="contacto-telefono" label="Teléfono" tipo="tel" v-model="formulario.telefono"
+                placeholder="123456789" :requerido="true" :maxlength="20" />
+            <CampoFormulario id="contacto-email" label="Email" tipo="email" v-model="formulario.email"
+                placeholder="juan@correo.com" :maxlength="120" />
+            <CampoFormulario id="contacto-direccion" label="Dirección" v-model="formulario.direccion"
+                placeholder="Calle Falsa 123" :maxlength="255" />
 
             <div class="campo">
                 <label for="contacto-notas" class="campo__label">Notas</label>
-                <textarea
-                    id="contacto-notas"
-                    v-model="formulario.notas"
-                    class="campo__input campo__textarea"
-                    rows="3"
-                    placeholder="Información adicional..."
-                ></textarea>
+                <textarea id="contacto-notas" v-model="formulario.notas" class="campo__input campo__textarea" rows="3"
+                    placeholder="Información adicional..."></textarea>
             </div>
 
             <!-- Foto del contacto -->

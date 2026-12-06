@@ -1,2 +1,3 @@
+# Apache descarta el header Authorization por defecto; esto lo preserva.
 RewriteEngine On
 RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

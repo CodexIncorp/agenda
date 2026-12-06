@@ -1,7 +1,7 @@
 <script setup>
 // Vista de registro de usuario.
 // Valida el formulario, registra al usuario (con foto opcional) y redirige al login.
-import { reactive, ref } from 'vue'
+import { reactive, ref, onBeforeUnmount } from 'vue'
 import { UserPlus } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import * as authService from '@/services/authService'
@@ -10,6 +10,7 @@ import SpinnerCarga from '@/components/SpinnerCarga.vue'
 import MensajeAlerta from '@/components/MensajeAlerta.vue'
 
 const router = useRouter()
+let temporizador = null
 
 // Estado del formulario.
 const formulario = reactive({
@@ -97,13 +98,18 @@ async function registrar() {
         await authService.registrar(datos);
         exito.value = 'Cuenta creada correctamente. Redirigiendo al inicio de sesión...';
         // Se redirige al login tras un breve momento para que se lea el mensaje.
-        setTimeout(() => router.push('/login'), 1200);
+        temporizador = setTimeout(() => router.push('/login'), 1200);
     } catch (e) {
         error.value = e.message || 'No se pudo registrar el usuario.';
     } finally {
         cargando.value = false;
     }
 }
+
+onBeforeUnmount(() => {
+    clearTimeout(temporizador);
+    if (fotoPreview.value.startsWith('blob:')) URL.revokeObjectURL(fotoPreview.value);
+});
 </script>
 
 <template>

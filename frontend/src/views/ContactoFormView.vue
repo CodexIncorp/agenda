@@ -159,6 +159,10 @@ onMounted(() => {
         cargarContacto();
     }
 });
+
+onBeforeUnmount(() => {
+    if (fotoPreview.value.startsWith('blob:')) URL.revokeObjectURL(fotoPreview.value);
+});
 </script>
 
 <template>
@@ -177,12 +181,12 @@ onMounted(() => {
         <form v-else class="formulario" @submit.prevent="guardar">
             <CampoFormulario id="contacto-nombre" label="Nombre" v-model="formulario.nombre" placeholder="Juan"
                 :requerido="true" :maxlength="100" />
-            <CampoFormulario id="contacto-apellido" label="Apellido" v-model="formulario.apellido"
-                placeholder="Pérez" :maxlength="100" />
+            <CampoFormulario id="contacto-apellido" label="Apellido" v-model="formulario.apellido" placeholder="Pérez"
+                :maxlength="100" />
             <CampoFormulario id="contacto-telefono" label="Teléfono" tipo="tel" v-model="formulario.telefono"
                 placeholder="123456789" :requerido="true" :maxlength="20" />
             <CampoFormulario id="contacto-email" label="Email" tipo="email" v-model="formulario.email"
-                placeholder="juan@correo.com" :maxlength="120"/>
+                placeholder="juan@correo.com" :maxlength="120" />
             <CampoFormulario id="contacto-direccion" label="Dirección" v-model="formulario.direccion"
                 placeholder="Calle Falsa 123" :maxlength="255" />
 

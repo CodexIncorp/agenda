@@ -1,8 +1,8 @@
 <script setup>
 // Vista de perfil del usuario.
 // Muestra y permite editar los datos de la cuenta y la foto de usuario.
-// Si se cambia la foto se envía FormData; si no, se envía JSON.
-import { computed, onMounted, reactive, ref } from 'vue'
+// Se envía siempre FormData (multipart/form-data), con o sin foto.
+import { computed, onMounted, reactive, ref, onBeforeUnmount } from 'vue'
 import { Save } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import CampoFormulario from '@/components/CampoFormulario.vue'
@@ -17,6 +17,8 @@ const formulario = reactive({
     password: '',
     confirmar_password: '',
 })
+
+const inputFoto = ref(null)
 
 // Foto seleccionada (archivo) y vista previa.
 const fotoArchivo = ref(null)
@@ -80,7 +82,7 @@ function validar() {
     if (usuario.length < 3 || usuario.length > 50) {
         return 'El nombre de usuario debe tener entre 3 y 50 caracteres.';
     }
-    
+
     // La contraseña es opcional: solo se valida si el usuario la escribe.
     if (formulario.password) {
         if (formulario.password.length < PASSWORD_MIN) {
@@ -127,7 +129,12 @@ async function guardar() {
 
         formulario.password = '';
         formulario.confirmar_password = '';
+
+        // Se descarta la vista previa local y se muestra la foto que guardó el servidor.
+        if (fotoPreview.value.startsWith('blob:')) URL.revokeObjectURL(fotoPreview.value);
+        fotoPreview.value = auth.usuario?.foto || '';
         fotoArchivo.value = null;
+        if (inputFoto.value) inputFoto.value.value = '';
     } catch (e) {
         error.value = e.message || 'No se pudo actualizar el perfil.';
     } finally {
@@ -136,6 +143,9 @@ async function guardar() {
 }
 
 onMounted(cargarPerfil);
+onBeforeUnmount(() => {
+    if (fotoPreview.value.startsWith('blob:')) URL.revokeObjectURL(fotoPreview.value);
+});
 </script>
 
 <template>
@@ -163,7 +173,7 @@ onMounted(cargarPerfil);
 
             <form class="formulario" @submit.prevent="guardar">
                 <CampoFormulario id="perfil-usuario" label="Nombre de usuario" v-model="formulario.nombre_de_usuario"
-                    :requerido="true" />
+                    :requerido="true" :maxlength="100" />
                 <CampoFormulario id="perfil-password" label="Nueva contraseña" tipo="password"
                     v-model="formulario.password" placeholder="Dejar vacío para no cambiar" />
                 <CampoFormulario id="perfil-confirmar" label="Confirmar nueva contraseña" tipo="password"
@@ -172,7 +182,7 @@ onMounted(cargarPerfil);
                 <!-- Cambio de foto -->
                 <div class="campo">
                     <label for="perfil-foto" class="campo__label">Foto de usuario</label>
-                    <input id="perfil-foto" type="file" accept="image/jpeg,image/png,image/webp"
+                    <input ref="inputFoto" id="perfil-foto" type="file" accept="image/jpeg,image/png,image/webp"
                         class="campo__input campo__file" @change="seleccionarFoto" />
                 </div>
 

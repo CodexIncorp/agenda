@@ -11,6 +11,7 @@ import CampoFormulario from '@/components/CampoFormulario.vue'
 import CampoArchivo from '@/components/CampoArchivo.vue'
 import SpinnerCarga from '@/components/SpinnerCarga.vue'
 import MensajeAlerta from '@/components/MensajeAlerta.vue'
+import { validarImagen } from '@/utils/validaciones'
 
 const route = useRoute()
 const router = useRouter()

@@ -38,6 +38,12 @@ function validar() {
     if (!formulario.nombre_de_usuario.trim()) {
         return 'El nombre de usuario es obligatorio.';
     }
+
+    const usuario = formulario.nombre_de_usuario.trim();
+    if (usuario.length < 3 || usuario.length > 50) {
+        return 'El nombre de usuario debe tener entre 3 y 50 caracteres.';
+    }
+
     if (formulario.password.length < PASSWORD_MIN) {
         return `La contraseña debe tener al menos ${PASSWORD_MIN} caracteres.`;
     }
@@ -110,7 +116,7 @@ async function registrar() {
 
             <form class="formulario" @submit.prevent="registrar">
                 <CampoFormulario id="registro-usuario" label="Nombre de usuario" v-model="formulario.nombre_de_usuario"
-                    placeholder="admin" :requerido="true" />
+                    placeholder="admin" :requerido="true" :maxlength="100" />
                 <CampoFormulario id="registro-password" label="Contraseña" tipo="password" v-model="formulario.password"
                     placeholder="Mínimo 6 caracteres" :requerido="true" />
                 <CampoFormulario id="registro-confirmar" label="Confirmar contraseña" tipo="password"

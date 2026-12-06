@@ -83,20 +83,24 @@ function seleccionarFoto(evento) {
  * @returns {string} Mensaje de error o cadena vacía si es válido.
  */
 function validar() {
-    if (!formulario.nombre.trim()) {
-        return 'El nombre es obligatorio.';
-    }
-    if (!formulario.telefono.trim()) {
-        return 'El teléfono es obligatorio.';
-    }
-    // La foto es obligatoria solo al crear (en edición se conserva la actual).
-    if (!esEdicion.value && !fotoArchivo.value) {
-        return 'La foto es obligatoria.';
+    const nombre = formulario.nombre.trim();
+    const telefono = formulario.telefono.trim();
+
+    if (!nombre) return 'El nombre es obligatorio.';
+    if (nombre.length > 100) return 'El nombre no puede superar 100 caracteres.';
+    if (formulario.apellido.trim().length > 100) return 'El apellido no puede superar 100 caracteres.';
+
+    if (!telefono) return 'El teléfono es obligatorio.';
+    if (!/^[0-9+()\-\s.]{1,20}$/.test(telefono)) {
+        return 'El teléfono admite solo números, espacios y + - ( ) . (máximo 20 caracteres).';
     }
 
-    const errorImagen = validarImagen(fotoArchivo.value)
-    if (errorImagen) return errorImagen
-    return '';
+    if (formulario.email.trim().length > 120) return 'El email no puede superar 120 caracteres.';
+    if (formulario.direccion.trim().length > 255) return 'La dirección no puede superar 255 caracteres.';
+
+    // La foto es obligatoria solo al crear (en edición se conserva la actual).
+    if (!esEdicion.value && !fotoArchivo.value) return 'La foto es obligatoria.';
+    return validarImagen(fotoArchivo.value);
 }
 
 /**
@@ -172,15 +176,15 @@ onMounted(() => {
 
         <form v-else class="formulario" @submit.prevent="guardar">
             <CampoFormulario id="contacto-nombre" label="Nombre" v-model="formulario.nombre" placeholder="Juan"
-                :requerido="true" />
+                :requerido="true" :maxlength="100" />
             <CampoFormulario id="contacto-apellido" label="Apellido" v-model="formulario.apellido"
-                placeholder="Pérez" />
+                placeholder="Pérez" :maxlength="100" />
             <CampoFormulario id="contacto-telefono" label="Teléfono" tipo="tel" v-model="formulario.telefono"
-                placeholder="123456789" :requerido="true" />
+                placeholder="123456789" :requerido="true" :maxlength="20" />
             <CampoFormulario id="contacto-email" label="Email" tipo="email" v-model="formulario.email"
-                placeholder="juan@correo.com" />
+                placeholder="juan@correo.com" :maxlength="120"/>
             <CampoFormulario id="contacto-direccion" label="Dirección" v-model="formulario.direccion"
-                placeholder="Calle Falsa 123" />
+                placeholder="Calle Falsa 123" :maxlength="255" />
 
             <div class="campo">
                 <label for="contacto-notas" class="campo__label">Notas</label>

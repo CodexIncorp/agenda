@@ -13,6 +13,8 @@ defineProps({
     requerido: { type: Boolean, default: false },
     // Valor actual (soporta v-model).
     modelValue: { type: [String, Number], default: '' },
+    // Longitud máxima del valor (opcional).
+    maxlength: { type: Number, default: undefined },
 })
 
 // Evento de actualización del valor (v-model).
@@ -24,14 +26,7 @@ defineEmits(['update:modelValue'])
         <label :for="id" class="campo__label">
             {{ label }}<span v-if="requerido" class="campo__obligatorio"> *</span>
         </label>
-        <input
-            :id="id"
-            class="campo__input"
-            :type="tipo"
-            :value="modelValue"
-            :placeholder="placeholder"
-            :required="requerido"
-            @input="$emit('update:modelValue', $event.target.value)"
-        />
+        <input :id="id" class="campo__input" :type="tipo" :value="modelValue" :placeholder="placeholder"
+            :required="requerido" :maxlength="maxlength" @input="$emit('update:modelValue', $event.target.value)" />
     </div>
 </template>

@@ -75,6 +75,12 @@ function validar() {
     if (!formulario.nombre_de_usuario.trim()) {
         return 'El nombre de usuario es obligatorio.';
     }
+
+    const usuario = formulario.nombre_de_usuario.trim();
+    if (usuario.length < 3 || usuario.length > 50) {
+        return 'El nombre de usuario debe tener entre 3 y 50 caracteres.';
+    }
+    
     // La contraseña es opcional: solo se valida si el usuario la escribe.
     if (formulario.password) {
         if (formulario.password.length < PASSWORD_MIN) {

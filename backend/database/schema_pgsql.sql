@@ -1,3 +1,4 @@
+-- Desarrollo local (PostgreSQL)
 CREATE TABLE usuarios (
     id SERIAL PRIMARY KEY,
     nombre_de_usuario VARCHAR(50) UNIQUE NOT NULL,
@@ -20,3 +21,6 @@ CREATE TABLE contactos (
     foto VARCHAR(255) NOT NULL,
     fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE INDEX idx_usuarios_token ON usuarios (token);
+CREATE INDEX idx_contactos_usuario ON contactos (usuario_id);

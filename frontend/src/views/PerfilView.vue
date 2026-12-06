@@ -102,27 +102,20 @@ async function guardar() {
 
     guardando.value = true;
     try {
-        let datos;
+        // editar.php exige multipart/form-data siempre (con o sin foto).
+        // No se fija Content-Type: el navegador genera el boundary.
+        const datos = new FormData();
+        datos.append('nombre_de_usuario', formulario.nombre_de_usuario.trim());
+        if (formulario.password) {
+            datos.append('password', formulario.password);
+        }
         if (fotoArchivo.value) {
-            // Con foto: se usa FormData (sin fijar Content-Type manualmente).
-            datos = new FormData();
-            datos.append('nombre_de_usuario', formulario.nombre_de_usuario.trim());
-            if (formulario.password) {
-                datos.append('password', formulario.password);
-            }
             datos.append('foto', fotoArchivo.value);
-        } else {
-            // Sin foto: se envía JSON.
-            datos = { nombre_de_usuario: formulario.nombre_de_usuario.trim() };
-            if (formulario.password) {
-                datos.password = formulario.password;
-            }
         }
 
         await auth.editar(datos);
         exito.value = 'Perfil actualizado correctamente.';
 
-        // Limpia los campos de contraseña tras guardar.
         formulario.password = '';
         formulario.confirmar_password = '';
         fotoArchivo.value = null;

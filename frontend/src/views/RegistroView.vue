@@ -6,6 +6,7 @@ import { UserPlus } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import * as authService from '@/services/authService'
 import CampoFormulario from '@/components/CampoFormulario.vue'
+import CampoArchivo from '@/components/CampoArchivo.vue'
 import SpinnerCarga from '@/components/SpinnerCarga.vue'
 import MensajeAlerta from '@/components/MensajeAlerta.vue'
 
@@ -45,20 +46,6 @@ function validar() {
         return 'Las contraseñas no coinciden.';
     }
     return '';
-}
-
-/**
- * Actualiza la foto seleccionada y su vista previa.
- * @param {Event} evento
- */
-function seleccionarFoto(evento) {
-    const archivo = evento.target.files?.[0] || null;
-    fotoArchivo.value = archivo;
-
-    if (fotoPreview.value.startsWith('blob:')) {
-        URL.revokeObjectURL(fotoPreview.value);
-    }
-    fotoPreview.value = archivo ? URL.createObjectURL(archivo) : '';
 }
 
 /**
@@ -131,25 +118,13 @@ async function registrar() {
                 />
 
                 <!-- Foto de usuario (opcional) -->
-                <div class="campo">
-                    <label for="registro-foto" class="campo__label">Foto de usuario <span class="campo__opcional">(opcional)</span></label>
-                    <input
-                        id="registro-foto"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        class="campo__input campo__file"
-                        @change="seleccionarFoto"
-                    />
-                    <img
-                        v-if="fotoPreview"
-                        :src="fotoPreview"
-                        alt="Vista previa de la foto"
-                        class="contacto-form__preview"
-                        width="96"
-                        height="96"
-                        decoding="async"
-                    />
-                </div>
+                <CampoArchivo
+                    id="registro-foto"
+                    label="Foto de usuario"
+                    ayuda="JPG, PNG o WEBP (opcional)"
+                    v-model="fotoArchivo"
+                    v-model:preview="fotoPreview"
+                />
 
                 <button type="submit" class="btn formulario__boton" :disabled="cargando">
                     <SpinnerCarga v-if="cargando" />

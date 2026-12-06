@@ -6,6 +6,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { Save } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import CampoFormulario from '@/components/CampoFormulario.vue'
+import CampoArchivo from '@/components/CampoArchivo.vue'
 import SpinnerCarga from '@/components/SpinnerCarga.vue'
 import MensajeAlerta from '@/components/MensajeAlerta.vue'
 
@@ -51,20 +52,6 @@ async function cargarPerfil() {
     } finally {
         cargando.value = false;
     }
-}
-
-/**
- * Actualiza la foto seleccionada y su vista previa.
- * @param {Event} evento
- */
-function seleccionarFoto(evento) {
-    const archivo = evento.target.files?.[0] || null;
-    fotoArchivo.value = archivo;
-
-    if (fotoPreview.value.startsWith('blob:')) {
-        URL.revokeObjectURL(fotoPreview.value);
-    }
-    fotoPreview.value = archivo ? URL.createObjectURL(archivo) : '';
 }
 
 /**
@@ -182,16 +169,12 @@ onMounted(cargarPerfil);
                 />
 
                 <!-- Cambio de foto -->
-                <div class="campo">
-                    <label for="perfil-foto" class="campo__label">Foto de usuario</label>
-                    <input
-                        id="perfil-foto"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        class="campo__input campo__file"
-                        @change="seleccionarFoto"
-                    />
-                </div>
+                <CampoArchivo
+                    id="perfil-foto"
+                    label="Foto de usuario"
+                    v-model="fotoArchivo"
+                    v-model:preview="fotoPreview"
+                />
 
                 <button type="submit" class="btn formulario__boton" :disabled="guardando">
                     <SpinnerCarga v-if="guardando" />

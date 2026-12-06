@@ -8,6 +8,7 @@ import { Save, X } from 'lucide-vue-next'
 import { useRoute, useRouter } from 'vue-router'
 import * as contactosService from '@/services/contactosService'
 import CampoFormulario from '@/components/CampoFormulario.vue'
+import CampoArchivo from '@/components/CampoArchivo.vue'
 import SpinnerCarga from '@/components/SpinnerCarga.vue'
 import MensajeAlerta from '@/components/MensajeAlerta.vue'
 
@@ -61,21 +62,6 @@ async function cargarContacto() {
     } finally {
         cargando.value = false;
     }
-}
-
-/**
- * Actualiza la foto seleccionada y su vista previa.
- * @param {Event} evento
- */
-function seleccionarFoto(evento) {
-    const archivo = evento.target.files?.[0] || null;
-    fotoArchivo.value = archivo;
-
-    // Se libera la vista previa anterior (si era un blob local).
-    if (fotoPreview.value.startsWith('blob:')) {
-        URL.revokeObjectURL(fotoPreview.value);
-    }
-    fotoPreview.value = archivo ? URL.createObjectURL(archivo) : '';
 }
 
 /**
@@ -215,27 +201,13 @@ onMounted(() => {
             </div>
 
             <!-- Foto del contacto -->
-            <div class="campo">
-                <label for="contacto-foto" class="campo__label">
-                    Foto<span v-if="!esEdicion" class="campo__obligatorio"> *</span>
-                </label>
-                <input
-                    id="contacto-foto"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    class="campo__input campo__file"
-                    @change="seleccionarFoto"
-                />
-                <img
-                    v-if="fotoPreview"
-                    :src="fotoPreview"
-                    alt="Vista previa de la foto"
-                    class="contacto-form__preview"
-                    width="96"
-                    height="96"
-                    decoding="async"
-                />
-            </div>
+            <CampoArchivo
+                id="contacto-foto"
+                label="Foto"
+                :requerido="!esEdicion"
+                v-model="fotoArchivo"
+                v-model:preview="fotoPreview"
+            />
 
             <div class="contacto-form__acciones">
                 <button type="submit" class="btn" :disabled="guardando">

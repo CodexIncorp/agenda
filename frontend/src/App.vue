@@ -1,11 +1,22 @@
-<script setup></script>
+<script setup>
+// Layout principal: navbar fijo arriba y el contenido de la ruta actual.
+// La transición de ruta se anima con fade-up (respeta prefers-reduced-motion).
+import AppNavbar from '@/components/AppNavbar.vue'
+import { useDarkMode } from '@/composables/useDarkMode'
+
+
+
+// Inicializa el modo oscuro (aplica data-theme y escucha la preferencia).
+useDarkMode()
+</script>
 
 <template>
-  <h1>You did it!</h1>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
+    <div class="app">
+        <AppNavbar />
+        <main class="app__contenido">
+            <Transition name="fade-up" mode="out-in">
+                <router-view :key="$route.fullPath" />
+            </Transition>
+        </main>
+    </div>
 </template>
-
-<style scoped></style>

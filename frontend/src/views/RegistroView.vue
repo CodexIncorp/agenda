@@ -110,7 +110,7 @@ onBeforeUnmount(() => {
 
             <form class="formulario" @submit.prevent="registrar">
                 <CampoFormulario id="registro-usuario" label="Nombre de usuario" v-model="formulario.nombre_de_usuario"
-                    placeholder="admin" :requerido="true" :maxlength="100" />
+                    placeholder="admin" :requerido="true" :maxlength="50" />
                 <CampoFormulario id="registro-password" label="Contraseña" tipo="password" v-model="formulario.password"
                     placeholder="Mínimo 6 caracteres" :requerido="true" />
                 <CampoFormulario id="registro-confirmar" label="Confirmar contraseña" tipo="password"

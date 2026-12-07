@@ -72,7 +72,7 @@ export async function http(path, options = {}) {
         }
     }
 
-    // Ante 401/403: se limpia el token y se redirige al login.
+    // Ante 401: se limpia el token y se redirige al login.
     // Se importa el router de forma diferida para evitar dependencias circulares.
     if (response.status === 401) {
         const { useAuthStore } = await import('@/stores/auth');

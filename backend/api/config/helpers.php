@@ -40,14 +40,18 @@ function entradaJson(): array
     return is_array($d) ? $d : [];
 }
 
-/** Lee un campo de $_POST: lo recorta, valida longitud y devuelve null si viene vacío. */
+/**
+ * Lee un campo de texto de $_POST: elimina etiquetas HTML/PHP (sanitización),
+ * lo recorta, valida longitud y devuelve null si viene vacío.
+ * La contraseña NO pasa por aquí: se lee tal cual para no alterarla.
+ */
 function campo(string $nombre, int $max, bool $obligatorio = false): ?string
 {
     $v = $_POST[$nombre] ?? '';
     if (!is_string($v)) {
         error("El campo $nombre no es válido.");
     }
-    $v = trim($v);
+    $v = trim(strip_tags($v));
     if ($v === '') {
         if ($obligatorio) {
             error("El campo $nombre es obligatorio.");

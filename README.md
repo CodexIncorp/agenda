@@ -1,386 +1,384 @@
 # Agenda de Contactos
 
-Aplicación web Full Stack con **Front-End desacoplado (Vue 3)** y **API REST en PHP nativo** con MySQL/MariaDB. Incluye autenticación por token propietario, CRUD de contactos y carga de imágenes.
+Aplicación web Full Stack para la gestión de contactos personales, compuesta por un **Front-End desacoplado en Vue 3** y una **API REST en PHP nativo** con base de datos MySQL/MariaDB. Incluye autenticación mediante token propietario, CRUD completo de contactos y carga de imágenes de perfil y de contacto.
 
-> **Regla de interoperabilidad:** nuestro Front-End debe funcionar con el Back-End de *cualquier* otro equipo, y viceversa, **sin modificar código**. Por eso las rutas, parámetros y estructuras JSON de este documento son un contrato: no se cambian.
-
----
-
-## Integrantes y roles
-
-| Integrante | Rol | Rama de trabajo | Responsabilidad |
-|---|---|---|---|
-| **Adrik** | Back-End | `adrik/backend` | API PHP, base de datos, publicación en AlwaysData |
-| **Alexis** | Front-End (carga principal) | `alexis/frontend` | Estructura base de Vue, router, store, servicio HTTP, listado y formulario de contactos, despliegue en GitHub Pages |
-| **Rafa** | Front-End (carga menor) | `rafa/frontend-vistas` | Login, Registro, Detalle de contacto, Perfil y componentes de apoyo |
-
-> Cada integrante debe tener su cuenta de GitHub configurada con su nombre real (`git config user.name` y `user.email`), para que los commits reflejen su participación.
+| Recurso | Enlace |
+|---|---|
+| Aplicación (GitHub Pages) | `https://codexincorp.github.io/agenda/` |
+| API (AlwaysData) | `https://neosp.alwaysdata.net/api` |
+| Repositorio | `https://github.com/CodexIncorp/agenda.git` |
 
 ---
 
-## Arquitectura
+## Tabla de contenido
 
-Monorepo con dos carpetas independientes:
+1. [Descripción general](#1-descripción-general)
+2. [Funcionalidades](#2-funcionalidades)
+3. [Arquitectura y tecnologías](#3-arquitectura-y-tecnologías)
+4. [Estructura del repositorio](#4-estructura-del-repositorio)
+5. [Contrato de la API](#5-contrato-de-la-api)
+6. [Autenticación y seguridad](#6-autenticación-y-seguridad)
+7. [Base de datos](#7-base-de-datos)
+8. [Gestión de imágenes](#8-gestión-de-imágenes)
+9. [Validaciones](#9-validaciones)
+10. [Front-End](#10-front-end)
+11. [Instalación y ejecución local](#11-instalación-y-ejecución-local)
+12. [Pruebas](#12-pruebas)
+13. [Despliegue](#13-despliegue)
+14. [Flujo de trabajo del equipo](#14-flujo-de-trabajo-del-equipo)
+15. [Interoperabilidad](#15-interoperabilidad)
+16. [Limitaciones conocidas](#16-limitaciones-conocidas)
+17. [Autores](#17-autores)
+
+---
+
+## 1. Descripción general
+
+El proyecto permite que cada usuario se registre, inicie sesión y administre exclusivamente **sus propios contactos** (crear, consultar, editar y eliminar), asociando una fotografía a cada uno. El propósito es desarrollar y publicar una aplicación completa aplicando autenticación con token, validación de datos, carga de archivos y prácticas básicas de seguridad.
+
+El sistema se rige por un **contrato de comunicación estricto** (rutas, parámetros y estructuras JSON, descrito en la sección 5). Gracias a él, el Front-End de cualquier equipo debe poder conectarse al Back-End de cualquier otro equipo sin modificar código fuente.
+
+## 2. Funcionalidades
+
+- Registro, inicio y cierre de sesión con token almacenado en base de datos y fecha de expiración (24 horas).
+- Perfil de usuario editable (nombre de usuario, contraseña opcional y foto).
+- Listado, detalle, creación, edición y eliminación de contactos, con confirmación previa en la interfaz antes de eliminar.
+- Aislamiento de datos: un usuario nunca puede consultar, modificar ni eliminar contactos de otro.
+- Carga de imágenes (JPG, PNG o WEBP, máximo 2 MB) con vista previa y validación en cliente y servidor.
+- Rutas protegidas en el Front-End y en el Back-End.
+- Mensajes de éxito y error provenientes del API, mostrados al usuario.
+- Interfaz responsiva con sistema de diseño basado en tokens CSS.
+
+## 3. Arquitectura y tecnologías
+
+El código se gestiona en un **monorepo** con dos carpetas independientes en la raíz.
 
 | Componente | Tecnología | Publicación |
 |---|---|---|
-| `/frontend` | Vue 3 (Composition API, `<script setup>`), Vue Router, Pinia, Vite | GitHub Pages |
-| `/backend` | PHP 8+, PDO con sentencias preparadas, MySQL/MariaDB | AlwaysData |
+| `/frontend` | Vue 3 (Composition API, `<script setup>`), Vue Router (modo hash), Pinia y Vite | GitHub Pages |
+| `/backend` | PHP 8.1 o superior, PDO con sentencias preparadas, MySQL/MariaDB | AlwaysData |
+| Desarrollo local | PHP 8 con servidor integrado y PostgreSQL (mismo código; solo cambia el driver) | Equipo de desarrollo |
 
 ```
-agenda/
-├── .github/workflows/deploy.yml
+Navegador ──► GitHub Pages (Vue 3)
+                 │  fetch + Authorization: Bearer TOKEN
+                 ▼
+             AlwaysData (API PHP) ──► MySQL
+                 └──► /uploads (imágenes en disco)
+```
+
+## 4. Estructura del repositorio
+
+```
+/
+├── .github/workflows/deploy.yml     Despliegue automático del Front-End
 ├── .gitignore
 ├── README.md
 ├── frontend/
-│   ├── public/config.json          ← URL del API (se lee en tiempo de ejecución)
 │   ├── index.html
 │   ├── package.json
 │   ├── vite.config.js
+│   ├── public/
+│   │   ├── config.json              URL del API (se lee en tiempo de ejecución)
+│   │   └── favicon.ico
 │   └── src/
 │       ├── main.js
 │       ├── App.vue
-│       ├── config/api.js
-│       ├── services/http.js
-│       ├── stores/auth.js
-│       ├── router/index.js
-│       ├── views/        LoginView, RegistroView, ContactosView,
-│       │                 ContactoFormView, ContactoDetalleView, PerfilView
-│       └── components/   NavBar, ContactoCard, MensajeAlerta
+│       ├── config/api.js            Lectura de config.json
+│       ├── services/                http.js, authService.js, contactosService.js
+│       ├── stores/auth.js           Store de Pinia (sesión)
+│       ├── router/index.js          Rutas y guard de autenticación
+│       ├── utils/validarImagen.js   Validación de imágenes (cliente)
+│       ├── views/                   Home, Login, Registro, Agenda, ContactoForm,
+│       │                            ContactoDetalle, Perfil
+│       ├── components/              AppNavbar, CampoFormulario, CampoArchivo,
+│       │                            MensajeAlerta, SpinnerCarga
+│       ├── composables/ y directives/
+│       └── styles/                  tokens.css, base.css, components.css
 └── backend/
     ├── database/
-    │   ├── schema_mysql.sql        ← producción (AlwaysData)
-    │   └── schema_pgsql.sql        ← desarrollo local
+    │   ├── schema_mysql.sql         Producción
+    │   ├── schema_pgsql.sql         Desarrollo local
+    │   └── .htaccess                Bloquea el acceso web
     └── api/
-        ├── .htaccess               ← preserva el header Authorization
-        ├── auth/       login, registrar, perfil, editar, logout (.php)
-        ├── contactos/  listar, detalle, crear, actualizar, eliminar (.php)
+        ├── .htaccess                Preserva el encabezado Authorization
+        ├── auth/                    login, registrar, perfil, editar, logout (.php)
+        ├── contactos/               listar, detalle, crear, actualizar, eliminar (.php)
         ├── config/
-        │   ├── database.php
-        │   ├── cors.php
-        │   ├── auth.php
-        │   ├── helpers.php
+        │   ├── database.php         Conexión PDO y manejo de errores
+        │   ├── cors.php             Cabeceras CORS y preflight
+        │   ├── auth.php             Validación del token
+        │   ├── helpers.php          Respuestas, validación, imágenes
         │   ├── credenciales.example.php
-        │   └── credenciales.php    ← NO se sube a Git
+        │   └── credenciales.php     (local; no se versiona)
         └── uploads/
             ├── usuarios/
             └── contactos/
 ```
 
-`database/` está dentro de `backend/` pero **fuera de `api/`**, para que nunca quede expuesta por web.
+La carpeta `database/` se mantiene **fuera de `api/`** para que los esquemas no queden expuestos.
 
----
+## 5. Contrato de la API
 
-## Contrato de la API (obligatorio)
-
-### Formato de respuestas
+### Formato de respuesta
 
 ```json
 { "success": true,  "message": "Operación realizada correctamente" }
 { "success": false, "message": "Descripción clara del error" }
 ```
 
-### Endpoints
+Se utilizan únicamente los métodos **GET** y **POST**. Los envíos con archivos usan `multipart/form-data` sin fijar manualmente el encabezado `Content-Type`, de modo que el navegador genere el `boundary`.
 
-Solo se usan los métodos **GET** y **POST**.
+### Endpoints
 
 | Método | Endpoint | Envío | Parámetros | Descripción |
 |---|---|---|---|---|
-| POST | `/api/auth/login.php` | `application/json` | `nombre_de_usuario`, `password` | Inicia sesión y devuelve token |
-| POST | `/api/auth/registrar.php` | `multipart/form-data` | `nombre_de_usuario`, `password`, `foto` (opc.) | Registra usuario |
-| GET | `/api/auth/perfil.php` | Header Token | — | Datos del usuario autenticado |
-| POST | `/api/auth/editar.php` | `multipart/form-data` | `nombre_de_usuario`, `password` (opc.), `foto` (opc.) | Actualiza el usuario |
-| POST | `/api/auth/logout.php` | `application/json` | (token en header) | Invalida el token |
-| GET | `/api/contactos/listar.php` | Header Token | — | Lista los contactos del usuario |
-| GET | `/api/contactos/detalle.php?id=1` | Query + Token | `id` | Obtiene un contacto |
-| POST | `/api/contactos/crear.php` | `multipart/form-data` | `nombre`, `telefono`, `foto` (obligatorios); `apellido`, `email`, `direccion`, `notas` (opc.) | Crea contacto |
-| POST | `/api/contactos/actualizar.php` | `multipart/form-data` | `id`, `nombre`, `telefono` (obligatorios); `foto`, `apellido`, `email`, `direccion`, `notas` (opc.) | Actualiza contacto |
-| POST | `/api/contactos/eliminar.php` | `application/json` | `id` en el cuerpo | Elimina contacto |
+| POST | `/api/auth/login.php` | JSON | `nombre_de_usuario`, `password` | Inicia sesión y devuelve el token |
+| POST | `/api/auth/registrar.php` | multipart | `nombre_de_usuario`, `password`, `foto` (opc.) | Registra un usuario |
+| GET | `/api/auth/perfil.php` | Token | — | Datos del usuario autenticado |
+| POST | `/api/auth/editar.php` | multipart | `nombre_de_usuario`, `password` (opc.), `foto` (opc.) | Actualiza el perfil |
+| POST | `/api/auth/logout.php` | Token | — | Invalida el token |
+| GET | `/api/contactos/listar.php` | Token | — | Lista los contactos del usuario |
+| GET | `/api/contactos/detalle.php?id=1` | Token + query | `id` | Detalle de un contacto |
+| POST | `/api/contactos/crear.php` | multipart | `nombre`, `telefono`, `foto` (obligatorios); `apellido`, `email`, `direccion`, `notas` (opc.) | Crea un contacto |
+| POST | `/api/contactos/actualizar.php` | multipart | `id`, `nombre`, `telefono` (obligatorios); `foto`, `apellido`, `email`, `direccion`, `notas` (opc.) | Actualiza un contacto |
+| POST | `/api/contactos/eliminar.php` | JSON | `id` | Elimina un contacto |
 
-> En envíos con `FormData` **no se fija** el header `Content-Type` en JavaScript: el navegador genera el `boundary`.
+### Ejemplos
 
-### Respuesta del login
+Respuesta de `login.php`:
 
 ```json
 {
   "success": true,
   "message": "Inicio de sesión exitoso",
   "token": "TOKEN_GENERADO",
-  "usuario": { "id": 1, "nombre_de_usuario": "admin", "foto": "" }
+  "usuario": { "id": 1, "nombre_de_usuario": "admin", "foto": "https://.../api/uploads/usuarios/archivo.jpg" }
 }
 ```
 
-Credenciales incorrectas: `{ "success": false, "message": "Usuario o clave incorrectos." }`
-
-### Respuesta de contacto (listar devuelve un arreglo en `data`; detalle y perfil un objeto)
+Respuesta de `listar.php` (`detalle.php` devuelve un objeto en `data`):
 
 ```json
 {
   "success": true,
-  "data": {
-    "id": 1,
-    "nombre": "Ana",
-    "apellido": "López",
-    "telefono": "9611234567",
-    "email": "ana@correo.com",
-    "direccion": "Av. Central #123",
-    "notas": "Compañera de clase",
-    "foto": "https://dominio/api/uploads/contactos/archivo.jpg"
-  }
+  "data": [
+    {
+      "id": 1, "nombre": "Ana", "apellido": "López", "telefono": "9611234567",
+      "email": "ana@correo.com", "direccion": "Av. Central #123",
+      "notas": "Compañera de clase", "foto": "https://.../api/uploads/contactos/archivo.jpg"
+    }
+  ]
 }
 ```
 
-El campo `foto` **siempre es una URL completa** (o cadena vacía si no hay imagen).
+El campo `foto` siempre es una **URL pública completa** (o cadena vacía si no existe).
+
+### Códigos HTTP empleados
+
+| Código | Uso |
+|---|---|
+| 200 / 201 | Operación exitosa / recurso creado |
+| 400 | Datos inválidos |
+| 401 | Token ausente, inválido o expirado; credenciales incorrectas |
+| 404 | Contacto inexistente o perteneciente a otro usuario |
+| 405 | Método HTTP no permitido |
+| 409 | Nombre de usuario ya registrado |
+| 413 | Envío mayor al límite del servidor |
+| 500 | Error interno (mensaje genérico) |
 
 ### Campos del contacto
 
 | Campo | Obligatorio al crear | Obligatorio al editar |
 |---|---|---|
-| nombre | ✔️ | ✔️ |
-| apellido | ❌ | ❌ |
-| telefono | ✔️ | ✔️ |
-| email | ❌ | ❌ |
-| direccion | ❌ | ❌ |
-| notas | ❌ | ❌ |
-| foto | ✔️ | ❌ (conserva la anterior) |
+| nombre | Sí | Sí |
+| apellido | No | No |
+| telefono | Sí | Sí |
+| email | No | No |
+| direccion | No | No |
+| notas | No | No |
+| foto | Sí | No (conserva la anterior) |
 
----
+## 6. Autenticación y seguridad
 
-## Autenticación
+**Autenticación.** Token propietario almacenado en la tabla `usuarios`; no se utilizan JWT ni sesiones nativas de PHP.
 
-- **Token propietario** guardado en la base de datos. Sin JWT ni `$_SESSION`.
-- Login: se verifica con `password_verify`, se genera `bin2hex(random_bytes(32))` y se guarda con su `token_expiracion`.
-- El Front-End guarda token y datos básicos en **Pinia** (y `localStorage`) y envía `Authorization: Bearer TOKEN` en toda petición protegida.
-- `config/auth.php` valida en cada endpoint protegido que el token exista y no haya expirado, e identifica el `usuario_id`.
-- **Aislamiento de datos:** cada usuario solo puede listar, ver, crear, editar y eliminar **sus propios** contactos. Acceder a uno ajeno devuelve `success: false`.
+1. `login.php` verifica las credenciales con `password_verify()`.
+2. Genera un token con `bin2hex(random_bytes(32))` y lo guarda junto con `token_expiracion` (24 horas).
+3. El Front-End guarda el token en Pinia y `localStorage`, y lo envía como `Authorization: Bearer TOKEN`.
+4. `config/auth.php` (`requerirAuth()`) valida en cada endpoint protegido que el token exista y no haya expirado, e identifica el `usuario_id`.
 
-## Imágenes
+**Aislamiento de datos.** El `usuario_id` nunca lo envía el cliente: se obtiene del token y se aplica en el `WHERE` de todas las consultas de contactos. Acceder a un contacto ajeno responde `success: false` (404).
 
-- Formatos permitidos: **JPG, PNG, WEBP**, validados en Front-End y Back-End (el Back-End verifica el MIME real).
-- Se guardan en `api/uploads/usuarios/` y `api/uploads/contactos/`. En la BD se guarda solo el nombre del archivo; el JSON devuelve la URL pública completa.
+**Medidas de seguridad implementadas.**
 
-## Base de datos
+- Contraseñas almacenadas únicamente como hash (`password_hash()`).
+- Sentencias preparadas reales (`prepare()` / `execute()`, `ATTR_EMULATE_PREPARES = false`) en todas las consultas.
+- Sanitización de entradas de texto: `campo()` elimina etiquetas HTML/PHP con `strip_tags()`, recorta espacios y valida longitud. La contraseña no se modifica.
+- Escapado de salida automático de Vue (no se utiliza `v-html`).
+- Errores internos ocultos: `display_errors` desactivado, registro con `error_log()` y respuesta genérica en JSON.
+- Validación del tipo real de las imágenes y nombres de archivo aleatorios.
+- Archivos `.htaccess` que impiden ejecutar PHP en `uploads/` y abrir `config/` y `database/` desde el navegador.
+- `credenciales.php` excluido del control de versiones.
 
-Tablas `usuarios` y `contactos` (ver `backend/database/`). Hay un esquema por motor:
+## 7. Base de datos
 
-- `schema_pgsql.sql` → desarrollo local (PostgreSQL).
-- `schema_mysql.sql` → producción (MySQL en AlwaysData).
+Dos tablas relacionadas por `usuarios.id` → `contactos.usuario_id` (con `ON DELETE CASCADE`).
 
-`config/database.php` elige el driver según `credenciales.php`.
+**`usuarios`**: `id`, `nombre_de_usuario` (único), `password` (hash), `foto`, `token`, `token_expiracion`, `fecha_registro`.
 
----
+**`contactos`**: `id`, `usuario_id`, `nombre`, `apellido`, `telefono`, `email`, `direccion`, `notas`, `foto`, `fecha_creacion`.
 
-## Desarrollo local (Windows 11 + VS Code)
+Se incluye un esquema por motor en `backend/database/`: `schema_mysql.sql` (producción) y `schema_pgsql.sql` (desarrollo local). `config/database.php` selecciona el driver según `credenciales.php`.
 
-Requisitos: PHP 8+, PostgreSQL, Node.js y Git.
+## 8. Gestión de imágenes
+
+- Formatos permitidos: **JPG, PNG y WEBP**; tamaño máximo: **2 MB**.
+- Validación en el Front-End (`validarImagen`) y en el Back-End (`guardarImagen()`: tipo real con `finfo` y `getimagesize`, tamaño y nombre aleatorio).
+- Almacenamiento físico en `api/uploads/usuarios/` y `api/uploads/contactos/`. En la base de datos solo se guarda el nombre del archivo; el API devuelve la URL pública completa.
+- Al reemplazar una imagen o eliminar el registro, el archivo anterior se borra del disco.
+
+## 9. Validaciones
+
+Las validaciones se aplican en **ambos lados** (el servidor no confía en el cliente).
+
+| Dato | Regla |
+|---|---|
+| Nombre de usuario | 3 a 50 caracteres, único |
+| Contraseña | Mínimo 6 caracteres (en el registro y al cambiarla) |
+| Nombre y teléfono del contacto | Obligatorios; nombre hasta 100 caracteres |
+| Teléfono | Hasta 20 caracteres: números, espacios y `+ - ( ) .` |
+| Correo | Formato válido, hasta 120 caracteres |
+| Dirección | Hasta 255 caracteres |
+| Foto del contacto | Obligatoria al crear; JPG/PNG/WEBP, máximo 2 MB |
+
+## 10. Front-End
+
+- **URL del API externa.** No se escribe en los componentes: `src/config/api.js` la lee de `public/config.json` mediante una ruta relativa (compatible con el subdirectorio de GitHub Pages):
+  ```json
+  { "API_URL": "https://neosp.alwaysdata.net/api" }
+  ```
+- **Cliente HTTP centralizado** (`services/http.js`): agrega el encabezado Bearer, serializa JSON sin alterar `FormData`, interpreta `{ success, message }` y muestra mensajes comprensibles ante fallos de conexión.
+- **Manejo de sesión expirada.** Ante un 401, se limpian el estado de Pinia y `localStorage` y se redirige a `/login`. Solo el 401 cierra la sesión.
+- **Router en modo hash** (`createWebHashHistory`) para evitar errores 404 al recargar en GitHub Pages, con un guard que protege las rutas privadas.
+- **Componente `CampoArchivo`:** zona de carga con vista previa, accesible por teclado, que libera las URL temporales (`URL.revokeObjectURL`).
+- **Diseño con tokens CSS** (`styles/tokens.css`): colores, escala tipográfica fluida (`clamp()`), espaciado, radios, sombras y animaciones definidos como variables, consumidas por el resto de las hojas de estilo. Respeta `prefers-reduced-motion` y un tamaño táctil mínimo de 44 px.
+
+## 11. Instalación y ejecución local
+
+**Requisitos:** PHP 8.1 o superior (extensiones `pdo_pgsql` o `pdo_mysql`, `fileinfo` y `mbstring`), PostgreSQL o MySQL, Node.js 22.18 o superior y Git.
 
 ### Back-End
 
-1. Crea la base `agenda` en PostgreSQL y ejecuta `backend/database/schema_pgsql.sql`.
-2. Copia `backend/api/config/credenciales.example.php` a `credenciales.php` y ajusta los datos locales.
-3. Desde `backend/`:
-   ```powershell
+1. Cree la base de datos `agenda` y ejecute `backend/database/schema_pgsql.sql` (o `schema_mysql.sql` si usa MySQL).
+2. Copie `backend/api/config/credenciales.example.php` como `credenciales.php` y ajuste los datos de conexión.
+3. Desde la carpeta **`backend`** (no desde `backend/api`), inicie el servidor:
+   ```bash
    php -S localhost:8000 -t .
    ```
-   El API queda en `http://localhost:8000/api`.
-
-> El servidor integrado de PHP no usa `.htaccess`; ahí el header `Authorization` llega sin problema.
+   El API queda disponible en `http://localhost:8000/api`.
 
 ### Front-End
 
-```powershell
+```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-Para local, `frontend/public/config.json` debe apuntar a `http://localhost:8000/api`.
-**No subas a `main` ese cambio**: antes de publicar, el `config.json` debe apuntar al API de producción (ver abajo).
+Para trabajar contra el API local, cambie `frontend/public/config.json` a `http://localhost:8000/api`. **No incluya ese cambio en los commits**; para evitarlo puede ejecutar `git update-index --skip-worktree frontend/public/config.json`.
 
----
+Para generar la versión de producción: `npm run build` (resultado en `frontend/dist`).
 
-## Publicación
+## 12. Pruebas
 
-### Back-End → AlwaysData
+Las pruebas se realizaron de forma manual, con un cliente HTTP (REST Client o Thunder Client) y desde la propia interfaz:
 
-1. En el panel crea una base **MySQL** y ejecuta `schema_mysql.sql` desde phpMyAdmin.
-2. En **Web → Sitios** elige PHP 8.1 o superior.
-3. Sube el código: por SSH,
+1. Registro, inicio de sesión, perfil y cierre de sesión (verificando que el token deja de ser válido).
+2. CRUD completo de contactos, con y sin imagen.
+3. **Aislamiento:** con dos usuarios, verificar que el usuario B no puede ver, editar ni eliminar contactos del usuario A.
+4. Rechazo de peticiones sin token y con token expirado.
+5. Rechazo de imágenes con formato inválido o mayor a 2 MB.
+6. Sanitización: contacto con etiquetas HTML en nombre y notas.
+7. Prueba de interoperabilidad: Front-End propio contra el Back-End de otro equipo y viceversa.
+
+## 13. Despliegue
+
+### Back-End: AlwaysData
+
+1. Crear una base MySQL en el panel y cargar `schema_mysql.sql` desde phpMyAdmin.
+2. En **Web → Sites**, seleccionar PHP 8.1 o superior.
+3. Conectarse por **SSH** y clonar el repositorio en el servidor, de modo que `/api/...` apunte a `backend/api/`:
    ```bash
-   git clone https://github.com/USUARIO/REPO.git ~/agenda
-   ln -s ~/agenda/backend/api ~/www/api
+   ssh neosp@ssh-neosp.alwaysdata.net
+   git clone https://github.com/CodexIncorp/agenda.git ~/agenda
    ```
-   Para actualizar: `cd ~/agenda && git pull`.
-4. Crea `~/agenda/backend/api/config/credenciales.php` en el servidor:
+   Para publicar cambios posteriores basta con ejecutar `git pull` dentro de `~/agenda`.
+4. Crear `api/config/credenciales.php` en el servidor con los datos de MySQL:
    ```php
    <?php
    return [
        'driver' => 'mysql',
-       'host'   => 'mysql-TUCUENTA.alwaysdata.net',
+       'host'   => 'mysql-neosp.alwaysdata.net',
        'port'   => '3306',
-       'dbname' => 'TUCUENTA_agenda',
-       'user'   => 'TUCUENTA',
+       'dbname' => 'neosp_nombrebase',
+       'user'   => 'neosp',
        'pass'   => 'CLAVE',
    ];
    ```
-5. Da permiso de escritura a `uploads/usuarios` y `uploads/contactos` (`chmod 775`).
+5. Verificar los permisos de escritura de `uploads/usuarios` y `uploads/contactos`.
 
-URL final: `https://TUCUENTA.alwaysdata.net/api`
+> Abrir `/api/` directamente muestra *Forbidden*, comportamiento esperado: la carpeta no tiene archivo de entrada y el listado de directorios está desactivado. Los endpoints responden normalmente en sus rutas (por ejemplo, `/api/auth/login.php`).
 
-### Front-End → GitHub Pages
+### Front-End: GitHub Pages
 
-El workflow `.github/workflows/deploy.yml` compila y publica `frontend/dist` en cada push a `main` que toque `frontend/**`.
-En GitHub: **Settings → Pages → Source: GitHub Actions**.
+1. En **Settings → Pages**, seleccionar *Source: GitHub Actions*.
+2. El flujo `.github/workflows/deploy.yml` se ejecuta con cada cambio que llega a `main` dentro de `frontend/`: instala dependencias (`npm ci`), compila con Vite (`base: './'`) y publica `frontend/dist`.
+3. Verificar que `frontend/public/config.json` apunte al API de producción antes de fusionar.
 
-La URL del API **no se escribe en componentes**: se lee de `public/config.json` mediante `fetch('./config.json')`:
+## 14. Flujo de trabajo del equipo
 
-```json
-{ "API_URL": "https://TUCUENTA.alwaysdata.net/api" }
-```
+Se trabajó con **una rama por integrante**; nadie modifica `main` directamente, y los cambios llegan a ella mediante Pull Requests revisados.
 
-`vite.config.js` usa `base: './'` y el router usa `createWebHashHistory()` para que el F5 no dé 404 en GitHub Pages.
-
----
-
-## Flujo de trabajo del equipo (Git)
-
-### Reglas
-
-1. **Nadie trabaja ni hace push directo a `main`.** Cada integrante trabaja en su propia rama.
-2. Los cambios llegan a `main` **solo mediante Pull Request (PR)**, revisado por al menos un compañero.
-3. Commits pequeños, frecuentes y con mensaje claro, hechos desde la cuenta de cada integrante.
-4. El contrato de la API (sección anterior) **no se modifica** sin acuerdo de los tres.
-5. Antes de empezar a trabajar cada día, se sincroniza la rama con `main`.
-
-### Preparación inicial (una sola vez)
-
-Una persona (por ejemplo Adrik) sube a `main` el **commit inicial** con la estructura base, el `README.md`, el `.gitignore` y los dos esquemas SQL. Es la única excepción a la regla de no tocar `main`.
-
-Después, en GitHub: **Settings → Branches → Add rule** para `main`, marcando *Require a pull request before merging* (y, si se quiere, *Require approvals: 1*).
-
-Cada integrante:
-
-```bash
-git clone https://github.com/USUARIO/REPO.git
-cd REPO
-git config user.name "Nombre Apellido"
-git config user.email "correo@dominio.com"
-```
-
-### Ciclo diario de trabajo
-
-```bash
-# 1. Crear tu rama (solo la primera vez)
-git checkout main
-git pull
-git checkout -b adrik/backend        # alexis/frontend  |  rafa/frontend-vistas
-
-# 2. Trabajar y confirmar cambios
-git add .
-git commit -m "feat(auth): agrega endpoint de login"
-
-# 3. Subir la rama
-git push -u origin adrik/backend     # las siguientes veces: git push
-
-# 4. Mantener la rama al día con main
-git fetch origin
-git merge origin/main
-
-# 5. Cuando haya algo terminado: abrir un Pull Request en GitHub
-#    base: main  ←  compare: tu rama
-```
-
-Tras aprobar y fusionar el PR, todos actualizan:
+| Rama | Responsable | Alcance |
+|---|---|---|
+| `adrik/backend` | Back-End | API PHP, base de datos y publicación en AlwaysData |
+| `alexis/frontend` | Front-End | Estructura base, router, store, cliente HTTP, listado y formulario de contactos, despliegue en Pages |
+| `rafa/frontend-vistas` | Front-End | Login, registro, detalle, perfil y componentes de apoyo |
 
 ```bash
 git checkout main && git pull
-git checkout tu-rama && git merge main
+git checkout -b nombre/rama          # primera vez
+git add . && git commit -m "feat(ámbito): descripción"
+git push -u origin nombre/rama
+git fetch origin && git merge origin/main   # mantener la rama actualizada
+# Abrir Pull Request hacia main en GitHub
 ```
 
-Si una tarea es grande, se pueden crear subramas desde la propia (`adrik/backend-contactos`), siempre con el nombre del autor al inicio.
+**Convención de commits:** `tipo(ámbito): descripción`, con tipos `feat`, `fix`, `docs`, `style`, `refactor` y `chore`.
 
-### Convención de commits
+## 15. Interoperabilidad
 
-`tipo(ámbito): descripción corta`
+Para garantizar que este Front-End funcione con otros Back-End (y viceversa) se respetó el contrato sin añadir dependencias propias:
 
-| Tipo | Uso |
-|---|---|
-| `feat` | funcionalidad nueva |
-| `fix` | corrección de error |
-| `docs` | documentación |
-| `style` | formato o estilos, sin cambio de lógica |
-| `refactor` | reestructuración sin cambio funcional |
-| `chore` | configuración y tareas varias |
+- Los nombres de rutas, campos y estructuras JSON son los definidos en la sección 5.
+- El Front-End no depende de campos adicionales: si `editar.php` no devuelve los datos actualizados, recarga el perfil.
+- Los códigos de error no afectan la sesión salvo el 401.
+- El Back-End responde en el formato estándar con cualquier cliente que cumpla el contrato.
 
-Ejemplos: `feat(contactos): agrega crear.php con subida de foto`, `fix(login): corrige validación del token`.
+## 16. Limitaciones conocidas
 
-### Reparto de tareas
+- `strip_tags()` puede recortar un texto que contenga el símbolo `<` seguido de una letra (por ejemplo, `x<y`).
+- Por especificación, CORS permite cualquier origen (`*`) y el token se guarda en `localStorage`; en un entorno de producción real convendría restringir el origen y usar cookies `HttpOnly`.
+- No hay limitación de intentos de inicio de sesión.
+- El almacenamiento de imágenes depende de la cuota de disco del hosting.
 
-#### Adrik: Back-End (`adrik/backend`)
+## 17. Autores
 
-1. `config/`: `database.php`, `cors.php`, `helpers.php`, `auth.php`, `credenciales.example.php`.
-2. `api/.htaccess` y `uploads/.htaccess`.
-3. Auth: `registrar`, `login`, `perfil`, `editar`, `logout`.
-4. Contactos: `listar`, `detalle`, `crear`, `actualizar`, `eliminar`, con aislamiento por `usuario_id`.
-5. Pruebas con Thunder Client o Postman (incluida la prueba de que el usuario A no accede a contactos de B).
-6. Publicación en AlwaysData y entrega de la URL del API al equipo.
+| Integrante | Rol | Cuenta de GitHub |
+|---|---|---|
+| Adrik Said Soancatl Niño | Back-End | Emil-R-Dev |
+| Alexis Emiliano Morales Jiménez | Front-End | CodexIncorp |
+| Rafael de Jesús Balderas Osorio | Front-End | Rafael-123-create |
 
-#### Alexis: Front-End base y contactos (`alexis/frontend`)
-
-1. Crear el proyecto Vue (`npm create vue@latest`, con Router y Pinia), `vite.config.js`, `config.json`.
-2. `config/api.js`, `services/http.js`, `stores/auth.js`, `router/index.js` (con guardia de autenticación), `App.vue`.
-3. `NavBar` y `ContactoCard`.
-4. `ContactosView` (listado) y `ContactoFormView` (crear/editar, con validación e imagen).
-5. Workflow de GitHub Pages.
-
-> **Prioridad:** Alexis sube primero el esqueleto (punto 1 y 2) mediante un PR pequeño, para que Rafa pueda partir de él.
-
-#### Rafa: Front-End vistas de usuario (`rafa/frontend-vistas`)
-
-1. `LoginView` y `RegistroView` (validación de formularios y subida opcional de foto).
-2. `ContactoDetalleView`.
-3. `PerfilView` (ver y editar datos y foto).
-4. `MensajeAlerta` (componente de mensajes de éxito y error).
-5. Completar este `README.md` (capturas, URLs finales) y apoyar en pruebas de interoperabilidad.
-
-### Evitar conflictos
-
-- **Alexis** es dueño de `router/index.js`, `stores/auth.js`, `services/http.js`, `App.vue` y `package.json`. Si Rafa necesita un cambio ahí, se lo pide o lo hace en un PR corto y avisado.
-- Cada quien edita solo sus propias vistas y componentes.
-- Rafa crea su rama **después** de que el esqueleto de Alexis esté fusionado en `main`, o bien la crea desde `alexis/frontend` y luego hace `merge` de `main` cuando el PR se acepte.
-- Mientras el Back-End no esté publicado, el Front-End puede trabajar contra el API local de Adrik (`http://localhost:8000/api`) o contra datos de prueba que sigan exactamente el contrato.
-
----
-
-## Orden de trabajo sugerido
-
-1. **Adrik:** esquema local + `auth.php` + `registrar` + `login` → probar con Thunder Client.
-2. **Alexis:** esqueleto del Front-End (en paralelo) → PR a `main`.
-3. **Adrik:** `perfil`, `editar`, `logout` y CRUD de contactos.
-4. **Alexis y Rafa:** sus vistas, ya con el esqueleto compartido.
-5. **Adrik:** publicar el API en AlwaysData y avisar la URL.
-6. **Alexis:** actualizar `config.json` con la URL real y publicar en GitHub Pages.
-7. **Todos:** prueba de interoperabilidad. Apuntar nuestro Front-End al Back-End de otro equipo y viceversa. Si algo falla, casi siempre es un nombre de campo o una diferencia en el JSON.
-
----
-
-## Lista de verificación para la entrega
-
-- [x] Repositorio público con `/frontend` y `/backend` en la raíz.
-- [ ] Commits de los tres integrantes con su nombre real.
-- [x] README con integrantes, roles y descripción.
-- [x] Front-End publicado en GitHub Pages.
-- [x] Back-End publicado en AlwaysData (no localhost ni túneles).
-- [ ] `config.json` apunta al API de producción.
-- [x] Todas las rutas, parámetros y JSON respetan el contrato.
-- [x] Aislamiento de datos verificado entre dos usuarios.
-- [ ] Imágenes JPG/PNG/WEBP validadas en Front-End y Back-End.
-- [ ] Prueba cruzada con el Front-End o Back-End de otro equipo.
-
----
-
-## Autores
-
-- **Adrik**: Back-End
-- **Alexis**: Front-End
-- **Rafa**: Front-End
+Instituto Tecnológico de Tuxtla Gutiérrez · Programación Web · Mto. Jorge Octavio Guzmán Sánchez · S5B

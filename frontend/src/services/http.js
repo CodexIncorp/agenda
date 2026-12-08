@@ -3,7 +3,7 @@
 // - Inyecta el token (Authorization: Bearer) en cada petición.
 // - Serializa objetos a JSON (pero NO toca FormData: el navegador pone el boundary).
 // - Parsea las respuestas { success, message }.
-// - Cierra sesión y redirige a /login ante 401/403.
+// - Cierra sesión y redirige a /login ante 401.
 
 import { getApiUrl } from '@/config/api'
 
